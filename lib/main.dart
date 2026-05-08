@@ -11,236 +11,361 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return const MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: NotificationScreen(),
+      home: NotificationScreens(),
     );
   }
 }
 
-class NotificationScreen extends StatelessWidget {
-  const NotificationScreen({super.key});
+class NotificationScreens extends StatelessWidget {
+  const NotificationScreens({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final List<Map<String, dynamic>> cards = [
+      {
+        'tag': 'PUSH NOTIFICATION',
+        'title': 'Notification - All Users',
+        'description':
+            'Critical system update alert targeted at the entire user base for compliance requirements.',
+        'date': 'Last Sent: July 28, 2022',
+        'tagColor': const Color(0xffd7ebf7),
+      },
+      {
+        'tag': 'EMAIL NOTIFICATION',
+        'title': 'Security Alert - Admins',
+        'description':
+            'Important security alert sent to all administrators regarding access policy changes.',
+        'date': 'Last Sent: August 2, 2022',
+        'tagColor': const Color(0xffdcefd2),
+      },
+      {
+        'tag': 'SMS NOTIFICATION',
+        'title': 'Maintenance Notice',
+        'description':
+            'Scheduled maintenance notification sent to users for system downtime.',
+        'date': 'Last Sent: July 25, 2022',
+        'tagColor': const Color(0xfff6edc7),
+      },
+      {
+        'tag': 'APP NOTIFICATION',
+        'title': 'Feature Update - Users',
+        'description':
+            'Announcement of new features released in the latest platform update.',
+        'date': 'Last Sent: July 30, 2022',
+        'tagColor': const Color(0xffd8ebf9),
+      },
+    ];
+
     return Scaffold(
-      backgroundColor: const Color(0xFFEDEDED),
+      backgroundColor: const Color(0xfff5f5f5),
 
       appBar: AppBar(
-        backgroundColor: const Color(0xFF3F4F55),
+        backgroundColor: const Color(0xffFFE5E5),
         elevation: 0,
-        leading: const Icon(Icons.menu),
-        title: const Text("Notifications"),
-        actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 12),
-            child: CircleAvatar(
-              backgroundColor: Colors.white24,
-              child: Icon(Icons.person),
+        centerTitle: true,
+
+        title: const Text(
+          "Notifications",
+          style: TextStyle(
+            color: Colors.black,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+
+        leading: IconButton(
+          onPressed: () {
+            Navigator.pop(context);
+          },
+          icon: const Icon(
+            Icons.arrow_back_ios,
+            color: Colors.black,
+            size: 20,
+          ),
+        ),
+
+        actions: [
+          IconButton(
+            onPressed: () {},
+            icon: const Icon(
+              Icons.notifications_none,
+              color: Colors.black,
             ),
-          )
+          ),
         ],
       ),
 
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: GridView.count(
-          crossAxisCount: 2,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final width = constraints.maxWidth;
 
-          /// 🔥 முக்கிய fix
-          childAspectRatio: 0.95,
+              final bool isMobile = width < 600;
+              final bool isTablet = width >= 600 && width < 1000;
 
-          crossAxisSpacing: 14,
-          mainAxisSpacing: 14,
+              int crossAxisCount = 2;
 
-          children: const [
-            CustomCard(
-              title: "PUSHNOTIFICATION",
-              subtitle: "Notification",
-              subUser: "All Users",
-              time: "Last Sent: July 28, 2022 12:12 pm",
-              icon: Icons.notifications_outlined,
-               buttonText: "Send Now",
-            ),
-            CustomCard(
-              title: "MAIL",
-              subtitle: "Data Message",
-              subUser: "Single User",
-              time: "Last Sent: July 28, 2022 11:55 am",
-              icon: Icons.mail_outline,
-               buttonText: "Send Now",
-            ),
-            CustomCard(
-              title: "ANNOUNCEMENT",
-              subtitle: "Title",
-              subUser: "",
-              time: "Last Sent: July 28, 2022 7:47 am",
-              icon: Icons.campaign_outlined,
-               buttonText: "Send Now",
-            ),
-            CustomCard(
-              title: "UPCOMING",
-              subtitle: "Selected Batches",
-              subUser: "Scheduled",
-              time: "Scheduled: Aug 15, 2022",
-              icon: Icons.calendar_today_outlined,
-               buttonText: "Send Now"
-            ),
-          ],
+              if (isTablet) {
+                crossAxisCount = 3;
+              } else if (width >= 1000) {
+                crossAxisCount = 4;
+              }
+
+              return GridView.builder(
+                padding: const EdgeInsets.all(10),
+
+                itemCount: cards.length,
+
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: crossAxisCount,
+                  crossAxisSpacing: 5,
+                  mainAxisSpacing: 5,
+
+                  /// CARD SIZE KORACHCHEN
+                  mainAxisExtent: isMobile ? 280 : 340,
+                ),
+
+                itemBuilder: (context, index) {
+                  final item = cards[index];
+
+                  return Card(
+                    margin: EdgeInsets.zero,
+                    elevation: 3,
+
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      side: const BorderSide(
+                        color: Color(0xffd9d9d9),
+                      ),
+                    ),
+
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+
+                      ),
+
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+
+                          children: [
+                            /// TAG
+                            Container(
+                              width: double.infinity,
+
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 8,
+                              ),
+
+                              decoration: BoxDecoration(
+                                color: item['tagColor'],
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+
+                              child: Text(
+                                item['tag'],
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 12,
+                                  height: 1.3,
+                                  color: Color(0xff3f4d5a),
+                                ),
+                              ),
+                            ),
+
+                            const SizedBox(height: 12),
+
+                            /// TITLE
+                            Text(
+                              item['title'],
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+
+                            const SizedBox(height: 10),
+
+                            /// DESCRIPTION
+                            Flexible(
+                              child: Text(
+                                item['description'],
+                                maxLines: 4,
+                                overflow: TextOverflow.ellipsis,
+
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  height: 1.4,
+                                  color: Color(0xff4d4d4d),
+                                ),
+                              ),
+                            ),
+
+                            const SizedBox(height: 10),
+
+                            /// DATE
+                            Row(
+                              children: [
+                                const Icon(
+                                  Icons.access_time,
+                                  size: 14,
+                                  color: Color(0xffb08174),
+                                ),
+
+                                const SizedBox(width: 5),
+
+                                Expanded(
+                                  child: Text(
+                                    item['date'],
+                                    overflow: TextOverflow.ellipsis,
+
+                                    style: const TextStyle(
+                                      fontSize: 10,
+                                      color: Color(0xffb08174),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+
+                            /// SPACE KORACHCHEN
+                            const SizedBox(height: 28),
+
+                            /// ACTIONS
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+
+                              children: [
+                                buildActionIcon(
+                                  Icons.delete_outline,
+                                  const Color(0xffFFE5E5),
+                                  Colors.red,
+                                ),
+
+                                buildActionIcon(
+                                  Icons.edit_outlined,
+                                  const Color(0xffFFE5E5),
+                                  Colors.red,
+                                ),
+
+                                buildActionIcon(
+                                  Icons.copy_outlined,
+                                  const Color(0xffFFE5E5),
+                                  Colors.red,
+                                ),
+
+                                buildActionIcon(
+                                  Icons.open_in_full,
+                                  const Color(0xffFFE5E5),
+                                  Colors.red,
+                                ),
+                              ],
+                            ),
+
+                            const SizedBox(height: 14),
+
+                            const Divider(height: 1),
+
+                            /// BOTTOM SPACE KORACHCHEN
+                            const SizedBox(height: 8),
+
+                            /// BUTTON
+                            Align(
+                              alignment: Alignment.bottomRight,
+
+                              child: SizedBox(
+                                height: 34,
+
+                                child: ElevatedButton.icon(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: const Color(0xffd60311),
+
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                    ),
+
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius:
+                                          BorderRadius.circular(8),
+                                    ),
+                                  ),
+
+                                  onPressed: () {},
+
+                                  icon: const Icon(
+                                    Icons.arrow_forward,
+                                    size: 13,
+                                    color: Colors.white,
+                                  ),
+
+                                  label: const Text(
+                                    "SEND",
+
+                                    style: TextStyle(
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
+          ),
         ),
       ),
-
     );
   }
-}
 
-class CustomCard extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final String subUser;
-  final String time;
-  final IconData icon;
-  final String buttonText;
-
-  const CustomCard({
-    super.key,
-    required this.title,
-    required this.subtitle,
-    required this.subUser,
-    required this.time,
-    required this.icon,
-    required this.buttonText,
-  });
-
-  @override
-  Widget build(BuildContext context) {
+  Widget buildActionIcon(
+    IconData icon,
+    Color bgColor,
+    Color iconColor,
+  ) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(8),
+
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: const Border(
-          top: BorderSide(color: Colors.red, width: 2),
-          left:BorderSide(color: Colors.red,width: 7),
-          right: BorderSide(color: Colors.red,width: 2),
-          bottom: BorderSide(color: Colors.red,width: 7),
-        ),
+        color: bgColor,
+
+        borderRadius: BorderRadius.circular(10),
+
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          )
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 5,
+            offset: const Offset(0, 2),
+          ),
         ],
       ),
 
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          /// HEADER
-          Row(
-            children: [
-              CircleAvatar(
-                radius: 16,
-                backgroundColor: Colors.red.withOpacity(0.1),
-                child: Icon(icon,color: const Color.fromARGB(255, 249, 142, 134), size: 18),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis, // 🔥 overflow fix
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
-                  ),
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 8),
-
-          Text(
-            subtitle,
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
-
-          if (subUser.isNotEmpty)
-            Text(
-              subUser,
-              style: const TextStyle(color: Colors.black54),
-            ),
-
-          const SizedBox(height: 4),
-
-          Text(
-            time,
-          
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 10,
-              color: Colors.black45,
-              fontStyle: FontStyle.italic,
-            ),
-          ),
-
-          const Spacer(),
-
-          /// BUTTON ROW
-          Column(
-  crossAxisAlignment: CrossAxisAlignment.start,
-  children: [
-    /// 🔼 TOP ROW (4 ICONS - slightly above)
-    Row(
-      children: [
-        _iconBtn(Icons.delete),
-        _iconBtn(Icons.edit),
-        _iconBtn(Icons.copy),
-        _iconBtn(Icons.expand),
-      ],
-    ),
-
-    const SizedBox(height: 20),
-
-    /// 🔽 BOTTOM ROW (SEND BUTTON - same position)
-    Row(
-  children: [
-    /// 🔹 LEFT SIDE TEXT
-    Expanded(
-      child: Text(
-        buttonText, // 👈 dynamic text
-        style: const TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w500,
-          color: Colors.black87,
-        ),
+      child: Icon(
+        icon,
+        size: 12,
+        color: iconColor,
       ),
-    ),
-
-    /// 🔹 RIGHT SIDE ICON
-    CircleAvatar(
-      radius: 16,
-      backgroundColor: Colors.grey,
-      child: const Icon(Icons.send, color: Colors.red, size: 16),
-    ),
-  ],
-)
-  ],
-)
-        ],
-      ),
-    );
-  }
-
-  Widget _iconBtn(IconData icon) {
-    return Container(
-      margin: const EdgeInsets.only(right: 6),
-      padding: const EdgeInsets.all(6),
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: Colors.red.withOpacity(0.08),
-      ),
-      child: Icon(icon, color: const Color.fromARGB(255, 249, 142, 134), size: 16),
     );
   }
 }
